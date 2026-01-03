@@ -1,0 +1,23 @@
+// Edit Offer Page Styles
+.form-section {
+  margin-bottom: 1.5rem;
+}
+
+// Custom scrollbar for selects
+select::-webkit-scrollbar {
+  width: 8px;
+}
+
+select::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

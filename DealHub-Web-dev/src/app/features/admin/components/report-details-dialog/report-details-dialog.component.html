@@ -1,0 +1,142 @@
+<div class="modal-overlay" (click)="close()">
+  <article class="modal-card" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <p class="subtitle">Report #{{ report()?.id }}</p>
+        <h2>{{ report()?.reporter?.fullName }} reported {{ report()?.target?.fullName }}</h2>
+      </div>
+      <button class="close-btn" (click)="close()" aria-label="Close dialog">&times;</button>
+    </header>
+
+    <section class="modal-content">
+      <div class="details-grid">
+        <div class="details-section">
+          <h3>Context</h3>
+          <div class="detail-row">
+            <span class="label">Submitted</span>
+            <time class="value">{{ report()?.createdAt | date : 'medium' }}</time>
+          </div>
+          <div class="detail-row">
+            <span class="label">Hub</span>
+            <span class="value">{{ report()?.hub?.name ?? '—' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Reporter</span>
+            <span class="value">
+              {{ report()?.reporter?.fullName || report()?.reporter?.email || 'Unavailable' }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Reported User</span>
+            <span class="value">
+              {{ report()?.target?.fullName || report()?.target?.email || 'Unavailable' }}
+            </span>
+          </div>
+
+          <div class="reason-box">
+            <h4>Reason</h4>
+            <p>{{ report()?.reason || '—' }}</p>
+          </div>
+
+          <section class="evidence" *ngIf="report()?.screenshotUrl">
+            <p>Screenshot evidence</p>
+            <img [src]="report()?.screenshotUrl" alt="Reported screenshot" />
+          </section>
+        </div>
+
+        <aside class="status-section">
+          <h3>Status</h3>
+          <div class="status-card" [ngClass]="{
+              pending: report()?.status === ReportStatus.Pending,
+              resolved: report()?.status === ReportStatus.Resolved,
+              dismissed: report()?.status === ReportStatus.Dismissed
+            }">
+            <span class="label">Current status</span>
+            <span class="status-text">{{ report()?.status | titlecase }}</span>
+          </div>
+
+          <section class="resolution" *ngIf="report()?.status !== ReportStatus.Pending">
+            <p>
+              <strong>Outcome:</strong>
+              {{
+              report()?.resolution?.outcomeMessage ||
+              report()?.resolution?.dismissalReason ||
+              report()?.resolution?.suspensionReason ||
+              report()?.adminNotes ||
+              'Unavailable'
+              }}
+            </p>
+            <p>
+              <strong>Actioned by:</strong>
+              {{
+              report()?.resolution?.adminName ||
+              report()?.resolution?.adminId ||
+              report()?.resolvedByAdminId ||
+              'Unknown'
+              }}
+            </p>
+            <p>
+              <strong>Date:</strong>
+              {{ (report()?.resolution?.resolvedAt || report()?.resolvedAt || report()?.createdAt) | date : 'medium' }}
+            </p>
+            <p *ngIf="report()?.resolution?.suspensionReason">
+              <strong>Suspension Reason:</strong> {{ report()?.resolution?.suspensionReason }}
+            </p>
+          </section>
+
+          <section class="actions" *ngIf="isPending()">
+            <p class="action-hint">Choose an outcome for this report.</p>
+
+            <div class="action-buttons" *ngIf="!showSuspendForm() && !showDismissForm()">
+              <button class="danger" (click)="openSuspendForm()">Suspend user</button>
+              <button class="neutral" (click)="openDismissForm()">Dismiss report</button>
+            </div>
+
+            <form class="action-form danger-form" *ngIf="showSuspendForm()" (ngSubmit)="submitSuspend()"
+              [formGroup]="suspendForm">
+              <div class="form-header">
+                <h4>Suspend reported user</h4>
+                <button type="button" class="link" (click)="closeForms()">Back</button>
+              </div>
+              <p class="form-hint">
+                Provide details for suspending {{ report()?.target?.fullName }}. These notes will be
+                visible to other admins.
+              </p>
+
+              <label class="field-label" for="suspensionReason">Suspension reason *</label>
+              <textarea id="suspensionReason" class="text-input"
+                [class.invalid]="fieldInvalid(suspendForm, 'suspensionReason')" formControlName="suspensionReason"
+                placeholder="Why is this user being suspended?" rows="3"></textarea>
+
+              <label class="field-label" for="suspendAdminNotes">Admin notes *</label>
+              <textarea id="suspendAdminNotes" class="text-input"
+                [class.invalid]="fieldInvalid(suspendForm, 'adminNotes')" formControlName="adminNotes"
+                placeholder="Internal context for other admins" rows="3"></textarea>
+
+              <button class="danger" type="submit" [disabled]="suspendForm.invalid || resolving()">
+                {{ resolving() ? 'Processing...' : 'Suspend user' }}
+              </button>
+            </form>
+
+            <form class="action-form" *ngIf="showDismissForm()" (ngSubmit)="submitDismiss()" [formGroup]="dismissForm">
+              <div class="form-header">
+                <h4>Dismiss report</h4>
+                <button type="button" class="link" (click)="closeForms()">Back</button>
+              </div>
+              <p class="form-hint">
+                Explain why this report is being dismissed. This stays internal for admin reference.
+              </p>
+              <label class="field-label" for="dismissAdminNotes">Admin notes *</label>
+              <textarea id="dismissAdminNotes" class="text-input"
+                [class.invalid]="fieldInvalid(dismissForm, 'adminNotes')" formControlName="adminNotes"
+                placeholder="Why was this report dismissed?" rows="4"></textarea>
+              <button class="neutral" type="submit" [disabled]="dismissForm.invalid || resolving()">
+                {{ resolving() ? 'Processing...' : 'Dismiss report' }}
+              </button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </article>
+</div>

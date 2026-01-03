@@ -1,0 +1,263 @@
+<div class="register-container">
+    <!-- Header -->
+    <header class="header" @fadeIn>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">DH</div>
+                <span class="logo-text">DealHub</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="form-wrapper" @fadeInUp>
+            <!-- Tabs -->
+            <div class="tabs">
+                <a routerLink="/auth/login" class="tab">
+                    Sign In
+                </a>
+                <a routerLink="/auth/register" class="tab tab-active">
+                    Sign Up
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="form-card">
+                <div class="form-header">
+                    <h2 class="form-title">Create your account</h2>
+                    <p class="form-subtitle">Join DealHub and start making deals together</p>
+                </div>
+
+                <!-- Success Message -->
+                <div *ngIf="success" class="alert alert-success" [@fadeIn]>
+                    <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Account created successfully! Redirecting to login...
+                </div>
+
+                <!-- Error Message -->
+                <div *ngIf="error" class="alert alert-error" [@fadeIn]>
+                    <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {{ error }}
+                </div>
+
+                <!-- Form -->
+                <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+                    <!-- Google Sign Up -->
+                    <button type="button" class="btn-google">
+                        <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                                fill="#4285F4" />
+                            <path
+                                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                fill="#34A853" />
+                            <path
+                                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                fill="#FBBC05" />
+                            <path
+                                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                fill="#EA4335" />
+                        </svg>
+                        Sign up with Google
+                    </button>
+
+                    <!-- Divider -->
+                    <div class="divider">
+                        <span class="divider-text">OR CONTINUE WITH EMAIL</span>
+                    </div>
+
+                    <!-- Profile Picture Upload -->
+                    <!-- <div class="form-field">
+                        <label class="form-label">Profile Picture <span class="optional">(optional)</span></label>
+                        <div class="upload-wrapper">
+                            <div class="upload-box" (click)="triggerFileInput()">
+                                <div *ngIf="!previewUrl" class="upload-placeholder">
+                                    <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <img *ngIf="previewUrl" [src]="previewUrl" alt="Profile preview" class="preview-image">
+                            </div>
+                            <button type="button" class="btn-upload" (click)="triggerFileInput()">
+                                <svg class="upload-icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                Upload
+                            </button>
+                            <input type="file" id="profilePicture" accept="image/*" (change)="onFileSelected($event)"
+                                style="display: none;">
+                        </div>
+                        <p class="form-hint">JPEG, PNG, WebP or GIF. Max 5MB.</p>
+                        <p *ngIf="fileError" class="form-error">
+                            {{ fileError }}
+                        </p>
+                    </div> -->
+
+                    <!-- First Name Field -->
+                    <div class="form-field">
+                        <label class="form-label">First Name <span class="required">*</span></label>
+                        <input class="form-input" type="text" formControlName="firstName"
+                            placeholder="Enter your first name" />
+                        <p *ngIf="form.get('firstName')?.invalid && form.get('firstName')?.touched" class="form-error">
+                            {{ firstNameErrors }}
+                        </p>
+                    </div>
+
+                    <!-- Last Name Field -->
+                    <div class="form-field">
+                        <label class="form-label">Last Name <span class="required">*</span></label>
+                        <input class="form-input" type="text" formControlName="lastName"
+                            placeholder="Enter your last name" />
+                        <p *ngIf="form.get('lastName')?.invalid && form.get('lastName')?.touched" class="form-error">
+                            {{ lastNameErrors }}
+                        </p>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="form-field">
+                        <label class="form-label">Email <span class="required">*</span></label>
+                        <input class="form-input" type="email" formControlName="email" placeholder="you@example.com" />
+                        <p *ngIf="form.get('email')?.invalid && form.get('email')?.touched" class="form-error">
+                            {{ emailErrors }}
+                        </p>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-field">
+                        <label class="form-label">Password <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <input class="form-input" [type]="showPassword ? 'text' : 'password'"
+                                formControlName="password" placeholder="Create a strong password" />
+                            <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+                                <svg *ngIf="!showPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg *ngIf="showPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="form-hint">Must include: uppercase, lowercase, number, and special character (@$!%*?&)
+                        </p>
+                        <p *ngIf="form.get('password')?.invalid && form.get('password')?.touched" class="form-error">
+                            {{ passwordErrors }}
+                        </p>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div class="form-field">
+                        <label class="form-label">Confirm Password <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <input class="form-input" [type]="showConfirmPassword ? 'text' : 'password'"
+                                formControlName="confirmPassword" placeholder="Confirm your password" />
+                            <button type="button" class="toggle-password"
+                                (click)="showConfirmPassword = !showConfirmPassword">
+                                <svg *ngIf="!showConfirmPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg *ngIf="showConfirmPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                        <p *ngIf="!passwordsMatch && form.get('confirmPassword')?.touched" class="form-error">
+                            Passwords do not match
+                        </p>
+                    </div>
+
+                    <!-- Phone Number Field -->
+                    <div class="form-field">
+                        <label class="form-label">Phone Number <span class="required">*</span></label>
+                        <input class="form-input" type="tel" formControlName="phoneNumber"
+                            placeholder="+20 1XX XXX XXXX or 01XX XXX XXXX" />
+                        <p class="form-hint">Egyptian format: +201234567890 or 01234567890</p>
+                        <p *ngIf="form.get('phoneNumber')?.invalid && form.get('phoneNumber')?.touched"
+                            class="form-error">
+                            {{ phoneErrors }}
+                        </p>
+                    </div>
+
+                    <!-- Governorate and City Row -->
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label class="form-label">Governorate <span class="required">*</span></label>
+                            <select class="form-select" formControlName="governorateId">
+                                <option value="" disabled>
+                                    {{ loadingGovernorates ? 'Loading governorates...' : 'Select governorate' }}
+                                </option>
+                                <option *ngFor="let gov of governorates" [value]="gov.id">{{ gov.nameEn }}</option>
+                            </select>
+                            <p *ngIf="form.get('governorateId')?.invalid && form.get('governorateId')?.touched"
+                                class="form-error">
+                                Governorate is required
+                            </p>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">City <span class="required">*</span></label>
+                            <select class="form-select" formControlName="cityId">
+                                <option value="" disabled>
+                                    {{ loadingCities ? 'Loading cities...' :
+                                    !form.get('governorateId')?.value ? 'Select governorate first' :
+                                    cities.length === 0 ? 'No cities available' : 'Select city' }}
+                                </option>
+                                <option *ngFor="let city of cities" [value]="city.id">{{ city.nameEn }}</option>
+                            </select>
+                            <p *ngIf="form.get('cityId')?.invalid && form.get('cityId')?.touched" class="form-error">
+                                City is required
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Terms Checkbox -->
+                    <div class="form-field">
+                        <label class="checkbox-label">
+                            <input type="checkbox" formControlName="agreeToTerms" class="checkbox" />
+                            <span class="checkbox-text">
+                                I agree to the <a href="#" class="link">Terms of Service</a> and <a href="#"
+                                    class="link">Privacy Policy</a>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" [disabled]="form.invalid || loading" class="btn-submit" [@buttonPulse]>
+                        <svg *ngIf="loading" class="btn-spinner" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                        <span *ngIf="!loading">Create Account</span>
+                        <span *ngIf="loading">Creating Account...</span>
+                    </button>
+                </form>
+
+                <!-- Footer -->
+                <div class="form-footer">
+                    Already have an account?
+                    <a routerLink="/auth/login" class="link-bold">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

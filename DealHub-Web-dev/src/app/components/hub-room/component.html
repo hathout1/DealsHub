@@ -1,0 +1,106 @@
+<div class="chat-container">
+    <!-- Main Chat Area -->
+    <div class="chat-main">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="header-left">
+                <button class="back-btn" (click)="showSidebar.set(true)">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+
+                <div class="hub-avatar">
+                    <div class="avatar-circle">{{ getInitials(hubName()) }}</div>
+                </div>
+
+                <div class="hub-info">
+                    <h2 class="hub-title">{{ hubName() }}</h2>
+                    <div class="members-info">
+                        <span class="member-label">Members:</span>
+                        <div class="member-avatars">
+                            @for (member of members().slice(0, 4); track member.id) {
+                            <div class="member-avatar" [title]="member.name">
+                                @if (member.avatar) {
+                                <img [src]="member.avatar" [alt]="member.name" />
+                                } @else {
+                                <div class="avatar-placeholder">{{ getInitials(member.name) }}</div>
+                                }
+                            </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="close-btn" (click)="closeRoom()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="messages-area" id="messages">
+            <!-- Join notification -->
+            <div class="join-notification">
+                <span>Alex Chen joined the hub</span>
+            </div>
+
+            <!-- Messages -->
+            @for (msg of messages(); track msg.id) {
+            <div class="message-wrapper" [class.mine]="msg.isMine">
+                @if (!msg.isMine) {
+                <div class="message-avatar">
+                    @if (msg.userAvatar) {
+                    <img [src]="msg.userAvatar" [alt]="msg.userName" />
+                    } @else {
+                    <div class="avatar-placeholder">{{ getInitials(msg.userName) }}</div>
+                    }
+                </div>
+                }
+
+                <div class="message-content">
+                    @if (!msg.isMine) {
+                    <div class="message-sender">{{ msg.userName }}</div>
+                    }
+                    <div class="message-bubble" [class.mine]="msg.isMine">
+                        {{ msg.content }}
+                    </div>
+                    <div class="message-time">{{ formatTime(msg.time) }}</div>
+                </div>
+            </div>
+            }
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <form (ngSubmit)="send()" class="input-form">
+                <button type="button" class="attachment-btn">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                </button>
+
+                <input type="text" [(ngModel)]="input" name="input" placeholder="Type a message..."
+                    class="message-input" />
+
+                <button type="submit" class="send-btn" [disabled]="!input.trim()">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    @if (showSidebar()) {
+    <div class="mobile-overlay" (click)="showSidebar.set(false)">
+        <div class="mobile-sidebar" (click)="$event.stopPropagation()">
+            <dh-my-hub />
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,437 @@
+<div class="max-w-5xl mx-auto p-6">
+  <!-- Loading State -->
+  <div *ngIf="loadingOffer()" class="flex items-center justify-center py-20">
+    <div class="flex flex-col items-center gap-3">
+      <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      <span class="text-gray-600 text-lg">Loading offer...</span>
+    </div>
+  </div>
+
+  <!-- Edit Form -->
+  <div *ngIf="!loadingOffer()" class="bg-white rounded-2xl shadow-xl overflow-hidden">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white">Edit Offer</h1>
+          <p class="text-blue-100 mt-1">Update your group buying offer</p>
+        </div>
+        <button type="button" (click)="cancel()" class="text-white hover:text-blue-100 transition-colors">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Warning Banner -->
+    <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mx-8 mt-6">
+      <div class="flex items-start">
+        <svg class="w-6 h-6 text-amber-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div>
+          <p class="text-sm font-medium text-amber-800">
+            Important: Editing this offer will reset its status to <strong>Pending Approval</strong>
+          </p>
+          <p class="text-sm text-amber-700 mt-1">
+            An admin will need to review and approve your changes before the offer becomes active
+            again.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-8 space-y-6">
+      <!-- Images -->
+      <!-- <div class="form-section">
+        <div class="flex items-center justify-between mb-3">
+          <label class="block text-sm font-semibold text-gray-700">
+            Offer Images
+            <span class="text-red-500 ml-1">*</span>
+          </label>
+          <button
+            type="button"
+            (click)="addImageField()"
+            [disabled]="existingImageUrls().length >= maxImages"
+            class="px-3 py-2 text-sm font-semibold text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            + Add image URL
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div
+            *ngFor="let url of existingImageUrls(); let i = index"
+            class="flex flex-col md:flex-row gap-3 p-3 border rounded-lg bg-gray-50"
+          >
+            <div class="flex-1">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-gray-600">Image {{ i + 1 }}</span>
+                <button
+                  type="button"
+                  (click)="removeImage(i)"
+                  [disabled]="existingImageUrls().length === 1"
+                  class="text-xs font-semibold text-red-600 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Remove
+                </button>
+              </div>
+              <input
+                #imgInput
+                type="text"
+                [value]="url"
+                (input)="onImageUrlChange(i, imgInput.value)"
+                placeholder="https://example.com/image.jpg"
+                class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              <p class="text-xs text-gray-500 mt-1">
+                Paste the full image URL. Saving will replace all images with this list.
+              </p>
+            </div>
+            <div class="w-full md:w-40">
+              <div
+                class="aspect-square rounded-lg border overflow-hidden bg-white flex items-center justify-center"
+              >
+                <img
+                  *ngIf="url.trim()"
+                  [src]="url"
+                  alt="Offer image preview"
+                  class="w-full h-full object-cover"
+                />
+                <span *ngIf="!url.trim()" class="text-xs text-gray-400">No preview</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          *ngIf="displayImageUrls().length"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mt-4"
+        >
+          <div
+            *ngFor="let url of displayImageUrls(); let i = index"
+            class="relative aspect-square rounded-lg overflow-hidden border-2 border-gray-200 group"
+          >
+            <img [src]="url" alt="Offer image" class="w-full h-full object-cover" />
+            <div
+              class="absolute bottom-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded font-medium"
+            >
+              Image {{ i + 1 }}
+            </div>
+          </div>
+        </div>
+
+        <p *ngIf="imageError()" class="text-sm text-red-600 mt-2">{{ imageError() }}</p>
+        <p class="text-sm text-gray-500 mt-2">
+          Provide up to {{ maxImages }} image URLs. The backend replaces the stored images with this
+          list when you save.
+        </p>
+      </div> -->
+
+      <!-- Title -->
+      <div class="form-section">
+        <label class="block text-sm font-semibold text-gray-700 mb-2" for="title">
+          Offer Title <span class="text-red-500">*</span>
+        </label>
+        <input id="title" type="text" formControlName="title"
+          class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          [class.border-red-500]="form.get('title')?.invalid && form.get('title')?.touched"
+          placeholder="e.g., 50% off Premium Headphones - Group Buy" maxlength="100" />
+        <p *ngIf="form.get('title')?.invalid && form.get('title')?.touched" class="mt-1 text-sm text-red-600">
+          {{ getErrorMessage('title') }}
+        </p>
+      </div>
+
+      <!-- Description -->
+      <div class="form-section">
+        <label class="block text-sm font-semibold text-gray-700 mb-2" for="description">
+          Description <span class="text-red-500">*</span>
+        </label>
+        <textarea id="description" formControlName="description" rows="4"
+          class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          [class.border-red-500]="
+            form.get('description')?.invalid && form.get('description')?.touched
+          " placeholder="Describe your offer in detail..." maxlength="2000"></textarea>
+        <p *ngIf="form.get('description')?.invalid && form.get('description')?.touched"
+          class="mt-1 text-sm text-red-600">
+          {{ getErrorMessage('description') }}
+        </p>
+      </div>
+
+      <!-- Category -->
+      <div class="form-section">
+        <label class="block text-sm font-semibold text-gray-700 mb-2" for="category">
+          Category <span class="text-red-500">*</span>
+        </label>
+        <select id="category" formControlName="categoryId"
+          class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          [class.border-red-500]="
+            form.get('categoryId')?.invalid && form.get('categoryId')?.touched
+          ">
+          <option [ngValue]="null" disabled>Select category</option>
+          <option *ngFor="let cat of categories()" [ngValue]="cat.id">{{ cat.name }}</option>
+        </select>
+        <p *ngIf="form.get('categoryId')?.invalid && form.get('categoryId')?.touched" class="mt-1 text-sm text-red-600">
+          {{ getErrorMessage('categoryId') }}
+        </p>
+      </div>
+
+      <!-- Governorates -->
+      <div class="form-section">
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Available Governorates <span class="text-red-500">*</span>
+        </label>
+        <p class="text-xs text-gray-500 mb-3">Select where this offer is available</p>
+        <div
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 border rounded-lg bg-gray-50">
+          <button *ngFor="let gov of governorates()" type="button" (click)="toggleGovernorate(gov.id)"
+            [class.bg-blue-600]="form.get('governorateIds')?.value?.includes(gov.id)"
+            [class.text-white]="form.get('governorateIds')?.value?.includes(gov.id)"
+            [class.bg-white]="!form.get('governorateIds')?.value?.includes(gov.id)"
+            [class.text-gray-700]="!form.get('governorateIds')?.value?.includes(gov.id)"
+            class="px-3 py-2 text-sm rounded-lg border hover:border-blue-400 transition-colors font-medium">
+            {{ gov.name }}
+          </button>
+        </div>
+        <p *ngIf="form.get('governorateIds')?.invalid && form.get('governorateIds')?.touched"
+          class="mt-1 text-sm text-red-600">
+          {{ getErrorMessage('governorateIds') }}
+        </p>
+      </div>
+
+      <!-- Cities -->
+      <div class="form-section">
+        <label class="block text-sm font-semibold text-gray-700 mb-2">
+          Available Cities <span class="text-red-500">*</span>
+        </label>
+        <p class="text-xs text-gray-500 mb-3">Select specific cities for this offer</p>
+
+        <!-- Loading Cities -->
+        <div *ngIf="loadingCities()" class="flex items-center justify-center py-8 border rounded-lg bg-gray-50">
+          <div class="w-6 h-6 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <span class="ml-2 text-sm text-gray-600">Loading cities...</span>
+        </div>
+
+        <!-- No Cities -->
+        <div *ngIf="!loadingCities() && cities().length === 0" class="p-8 text-center border rounded-lg bg-gray-50">
+          <svg class="w-12 h-12 mx-auto mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <p class="text-sm text-gray-600">Please select governorates first</p>
+        </div>
+
+        <!-- Cities Grid -->
+        <div *ngIf="!loadingCities() && cities().length > 0"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 border rounded-lg bg-gray-50">
+          <button *ngFor="let city of cities()" type="button" (click)="toggleCity(city.id)"
+            [class.bg-green-600]="form.get('cityIds')?.value?.includes(city.id)"
+            [class.text-white]="form.get('cityIds')?.value?.includes(city.id)"
+            [class.bg-white]="!form.get('cityIds')?.value?.includes(city.id)"
+            [class.text-gray-700]="!form.get('cityIds')?.value?.includes(city.id)"
+            class="px-3 py-2 text-sm rounded-lg border hover:border-green-400 transition-colors font-medium"
+            [title]="city.nameEn">
+            {{ city.nameEn }}
+          </button>
+        </div>
+        <p *ngIf="form.get('cityIds')?.invalid && form.get('cityIds')?.touched" class="mt-1 text-sm text-red-600">
+          {{ getErrorMessage('cityIds') }}
+        </p>
+      </div>
+
+      <!-- Merchant Info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="merchantName">
+            Merchant/Store Name <span class="text-red-500">*</span>
+          </label>
+          <input id="merchantName" type="text" formControlName="merchantName"
+            class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            [class.border-red-500]="
+              form.get('merchantName')?.invalid && form.get('merchantName')?.touched
+            " placeholder="e.g., TechStore Egypt" maxlength="100" />
+          <p *ngIf="form.get('merchantName')?.invalid && form.get('merchantName')?.touched"
+            class="mt-1 text-sm text-red-600">
+            {{ getErrorMessage('merchantName') }}
+          </p>
+        </div>
+
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="merchantContactInfo">
+            Contact Info
+          </label>
+          <input id="merchantContactInfo" type="text" formControlName="merchantContactInfo"
+            class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            placeholder="Phone or email (optional)" maxlength="200" />
+        </div>
+      </div>
+
+      <!-- Prices -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="originalPrice">
+            Original Price <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">EGP</span>
+            <input id="originalPrice" type="number" formControlName="originalPrice"
+              class="w-full pl-16 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              [class.border-red-500]="
+                form.get('originalPrice')?.invalid && form.get('originalPrice')?.touched
+              " placeholder="0.00" step="0.01" min="0.01" />
+          </div>
+          <p *ngIf="form.get('originalPrice')?.invalid && form.get('originalPrice')?.touched"
+            class="mt-1 text-sm text-red-600">
+            {{ getErrorMessage('originalPrice') }}
+          </p>
+        </div>
+
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="discountedPrice">
+            Group Buy Price <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">EGP</span>
+            <input id="discountedPrice" type="number" formControlName="discountedPrice"
+              class="w-full pl-16 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              [class.border-red-500]="
+                form.get('discountedPrice')?.invalid && form.get('discountedPrice')?.touched
+              " placeholder="0.00" step="0.01" min="0.01" />
+          </div>
+          <p *ngIf="form.get('discountedPrice')?.invalid && form.get('discountedPrice')?.touched"
+            class="mt-1 text-sm text-red-600">
+            {{ getErrorMessage('discountedPrice') }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Discount Badge -->
+      <div *ngIf="discountPercentage() > 0"
+        class="flex items-center gap-3 p-4 bg-green-50 border border-green-200 rounded-lg">
+        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+        </svg>
+        <span class="text-green-700 font-semibold">
+          {{ discountPercentage() }}% discount - Excellent deal!
+        </span>
+      </div>
+
+      <!-- Participants -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="minParticipants">
+            Min Participants <span class="text-red-500">*</span>
+          </label>
+          <input id="minParticipants" type="number" formControlName="minParticipants"
+            class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            [class.border-red-500]="
+              form.get('minParticipants')?.invalid && form.get('minParticipants')?.touched
+            " min="2" />
+          <p class="mt-1 text-xs text-gray-500">Minimum buyers needed to activate the deal</p>
+          <p *ngIf="form.get('minParticipants')?.invalid && form.get('minParticipants')?.touched"
+            class="mt-1 text-sm text-red-600">
+            {{ getErrorMessage('minParticipants') }}
+          </p>
+        </div>
+
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="maxParticipants">
+            Max Participants
+          </label>
+          <input id="maxParticipants" type="number" formControlName="maxParticipants"
+            class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            min="2" placeholder="No limit" />
+          <p class="mt-1 text-xs text-gray-500">Leave empty for unlimited participants</p>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="validFromDate">
+            Start Date <span class="text-red-500">*</span>
+          </label>
+          <div class="flex gap-3">
+            <input id="validFromDate" type="date" formControlName="validFromDate"
+              class="w-1/2 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              [class.border-red-500]="
+                form.get('validFromDate')?.invalid && form.get('validFromDate')?.touched
+              " />
+            <input id="validFromTime" type="time" formControlName="validFromTime"
+              class="w-1/2 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              [class.border-red-500]="
+                form.get('validFromTime')?.invalid && form.get('validFromTime')?.touched
+              " />
+          </div>
+          <p *ngIf="
+              (form.get('validFromDate')?.invalid && form.get('validFromDate')?.touched) ||
+              (form.get('validFromTime')?.invalid && form.get('validFromTime')?.touched)
+            " class="mt-1 text-sm text-red-600">
+            {{ getErrorMessage('validFromDate') || getErrorMessage('validFromTime') }}
+          </p>
+        </div>
+
+        <div class="form-section">
+          <label class="block text-sm font-semibold text-gray-700 mb-2" for="validUntilDate">
+            End Date <span class="text-red-500">*</span>
+          </label>
+          <div class="flex gap-3">
+            <input id="validUntilDate" type="date" formControlName="validUntilDate"
+              class="w-1/2 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              [class.border-red-500]="
+                form.get('validUntilDate')?.invalid && form.get('validUntilDate')?.touched
+              " />
+            <input id="validUntilTime" type="time" formControlName="validUntilTime"
+              class="w-1/2 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+              [class.border-red-500]="
+                form.get('validUntilTime')?.invalid && form.get('validUntilTime')?.touched
+              " />
+          </div>
+          <p *ngIf="
+              (form.get('validUntilDate')?.invalid && form.get('validUntilDate')?.touched) ||
+              (form.get('validUntilTime')?.invalid && form.get('validUntilTime')?.touched)
+            " class="mt-1 text-sm text-red-600">
+            {{ getErrorMessage('validUntilDate') || getErrorMessage('validUntilTime') }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Terms & Conditions -->
+      <div class="form-section">
+        <label class="block text-sm font-semibold text-gray-700 mb-2" for="termsAndConditions">
+          Terms & Conditions
+        </label>
+        <textarea id="termsAndConditions" formControlName="termsAndConditions" rows="4"
+          class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          placeholder="Enter any terms, conditions, or restrictions (optional)" maxlength="2000"></textarea>
+        <p class="mt-1 text-xs text-gray-500">
+          Optional: Specify restrictions, delivery details, or other conditions
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center justify-end gap-4 pt-6 border-t">
+        <button type="button" (click)="cancel()" [disabled]="loading()"
+          class="px-6 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="!canSubmit()"
+          class="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+          <svg *ngIf="loading()" class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+          <span>{{ loading() ? 'Updating...' : 'Update Offer' }}</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

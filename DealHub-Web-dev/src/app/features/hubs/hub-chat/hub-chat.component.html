@@ -1,0 +1,243 @@
+<div class="hub-chat-page">
+  @if (isLoading()) {
+  <div class="loading-full">
+    <div class="spinner"></div>
+    <p>Loading hub...</p>
+  </div>
+  } @else if (error()) {
+  <div class="error-full">
+    <h2>{{ error() }}</h2>
+    <button class="btn btn-primary" (click)="goBack()">Go Back</button>
+  </div>
+  } @else if (hub()) {
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()" aria-label="Back to hubs">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="header-content">
+        <div class="participants-avatars" aria-label="Hub participants">
+          @for (p of participants().slice(0, 3); track p.userId) {
+          <img [src]="getAvatarUrl(p.profileImageUrl, p.userName)" [alt]="p.userName" class="avatar-circle"
+            (error)="onImageError($event, p.profileImageUrl, p.userName)" />
+          } @if (participants().length > 3) {
+          <div class="avatar-circle extra-count">+{{ participants().length - 3 }}</div>
+          }
+        </div>
+        <div class="hub-info">
+          <h2 class="hub-title">{{ hub()!.title }}</h2>
+          <p class="hub-meta">{{ hub()!.currentParticipants }} members</p>
+        </div>
+      </div>
+    </div>
+
+    @if (isParticipant() && !isOwner() && !isAdmin()) {
+    <div class="header-actions">
+      <button class="leave-btn" type="button" (click)="confirmLeave()" [disabled]="isLeaving()">
+        @if (isLeaving()) {
+        <span class="dot"></span>
+        <span>Leaving...</span>
+        } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Leave hub</span>
+        }
+      </button>
+    </div>
+    }
+  </div>
+
+  @if (leaveConfirmOpen()) {
+  <div class="leave-modal-backdrop" (click)="cancelLeave()">
+    <div class="leave-modal" (click)="$event.stopPropagation()">
+      <div class="leave-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h3 class="leave-title">Leave this hub?</h3>
+      <p class="leave-text">You can rejoin later from the hubs list if access is allowed.</p>
+      <div class="leave-actions">
+        <button type="button" class="btn-secondary" (click)="cancelLeave()" [disabled]="isLeaving()">Cancel</button>
+        <button type="button" class="btn-danger" (click)="confirmLeaveProceed()" [disabled]="isLeaving()">
+          @if (isLeaving()) { Leaving... } @else { Leave hub }
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Main Content -->
+  <div class="chat-container">
+    <!-- Participants Sidebar -->
+    <aside class="participants-sidebar">
+      <h3>Participants</h3>
+      <div class="participants-list">
+        @for (p of participants(); track p?.userId ?? $index) {
+        @if (p) {
+        <div class="participant" [class.online]="onlineUsers().has(p.userId)">
+          <img [src]="getAvatarUrl(p.profileImageUrl, p.userName)" [alt]="p.userName" class="participant-avatar"
+            (error)="onImageError($event, p.profileImageUrl, p.userName)" />
+          <div class="participant-info">
+            <span class="name">{{ p.userName }}</span>
+            @if (p.isOwner) {
+            <span class="badge owner">Owner</span>
+            } @else if (isParticipantSuspended(p)) {
+            <span class="badge suspended">Suspended</span>
+            } @else if (isParticipantPending(p)) {
+            <span class="badge pending">Pending</span>
+            } @else if (isParticipantActive(p)) {
+            <span class="badge active">Active</span>
+            } @else {
+            <span class="badge pending">Participant</span>
+            }
+          </div>
+          @if (p.userId !== currentUserIdNum() && !p.isOwner && !isAdmin()) {
+          <button class="report-btn" type="button" (click)="openReportDialog(p)">REPORT</button>
+          }
+        </div>
+        }
+        }
+      </div>
+    </aside>
+
+    <!-- Messages Area -->
+    <div class="messages-section" [class.admin-view]="isAdminReadOnlyView()" [class.suspended-view]="isSuspended()">
+      @if (isSuspended()) {
+      <div class="suspended-full-panel">
+        <div class="suspended-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3>Your access has been suspended</h3>
+        <p>{{ suspensionReason() || 'Your messaging access for this hub has been temporarily suspended. Please contact
+          support or the hub owner for assistance.' }}</p>
+        <div class="suspended-actions">
+          @if (!isOwner()) {
+          <button class="btn-leave-suspended" (click)="confirmLeave()">Leave Hub</button>
+          }
+          <button class="btn-back-suspended" (click)="goBack()">Go Back to Hubs</button>
+        </div>
+      </div>
+      } @else {
+      <div class="messages-container" #messagesContainer>
+        @if (isAdminReadOnlyView() && messages().length === 0) {
+        <div class="admin-empty-panel">
+          <h3>Admin read-only view</h3>
+          <p>
+            You're reviewing this hub as an administrator. Messages will appear here as participants
+            chat.
+          </p>
+        </div>
+        }
+        @if (hasMore() && messages().length > 0) {
+        <button class="load-more-btn" (click)="loadMoreMessages()" [disabled]="isLoadingMessages()">
+          @if (isLoadingMessages()) {
+          <div class="spinner-small"></div>
+          }
+          <span>Load older messages</span>
+        </button>
+        } @for (msg of messages(); track msg.id) {
+        <div class="message-wrapper" [class.own-message]="msg.isOwnMessage">
+          <img [src]="getAvatarUrl(msg.profileImageUrl, msg.userName)" [alt]="msg.userName" class="message-avatar"
+            (error)="onImageError($event, msg.profileImageUrl, msg.userName)" />
+          <div class="message-content">
+            @if (!msg.isOwnMessage) {
+            <div class="message-header">
+              <span class="sender-name">{{ msg.userName }}</span>
+            </div>
+            }
+            <div class="message-bubble" [class.own-bubble]="msg.isOwnMessage">
+              {{ msg.content }}
+            </div>
+            <div class="message-time" [class.message-time-own]="msg.isOwnMessage">
+              {{ formatMessageTime(msg.sentAt) }}
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Typing Indicator -->
+      @if (typingUsers().size > 0) {
+      <div class="typing-indicator">
+        <span class="typing-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span class="typing-text">{{ getTypingText() }}</span>
+      </div>
+      }
+
+      <!-- Input Area -->
+      @if (isAdmin()) {
+      <!-- Admin read-only mode -->
+      <div class="admin-notice">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <p>Admin view mode - You can view messages but cannot participate in hub conversations.</p>
+      </div>
+      } @else if (isActiveParticipant()) {
+      <div class="input-area">
+        <input type="text" [(ngModel)]="messageInput" (ngModelChange)="onInputChange()"
+          (keypress)="onMessageKeypress($event)" placeholder="Type a message..."
+          [disabled]="isSending() || isSuspended()" class="message-input" dir="auto" />
+        <button class="send-btn" (click)="sendMessage()" [disabled]="!messageInput() || isSending() || isSuspended()">
+          @if (isSending()) {
+          <div class="spinner-small"></div>
+          } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+          }
+        </button>
+      </div>
+      } @else if (isPendingParticipant()) {
+      <div class="pending-prompt">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <p>
+          Your join request is pending approval. You can view messages but cannot send until
+          approved.
+        </p>
+      </div>
+      } @else if (!isParticipant()) {
+      <div class="join-prompt">
+        <p>Join this hub to send messages</p>
+        <button class="btn btn-primary" (click)="joinHub()">Join Hub</button>
+      </div>
+      }
+      }
+    </div>
+  </div>
+  }
+</div>
+
+<dh-report-user-dialog [isOpen]="reportDialogOpen()" [reportedUserId]="reportTarget()?.id || 0"
+  [reportedUserName]="reportTarget()?.name || ''" [hubCode]="reportHubCode()" (close)="closeReportDialog()"
+  (submitted)="handleReportSubmitted($event)"></dh-report-user-dialog>

@@ -1,0 +1,31 @@
+// Component-specific styles (if needed beyond Tailwind)
+:host {
+  display: block;
+  height: 100%;
+}
+
+// Smooth transitions for touch feedback
+.cursor-pointer {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+// Optional: Custom scrollbar for modern look
+:host ::ng-deep {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+
+    &:hover {
+      background: #555;
+    }
+  }
+}

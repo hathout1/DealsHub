@@ -1,0 +1,248 @@
+<div class="offer-hubs-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      @if (loadingOffer()) {
+      <div class="title-skeleton"></div>
+      } @else {
+      <h1>Offer Hubs</h1>
+      <p>View offer details and join or create hubs</p>
+      }
+    </div>
+  </div>
+
+  <!-- Offer Details Section -->
+  @if (!loadingOffer() && offerDetails()) {
+  <div class="offer-details-section">
+    <div class="offer-card">
+      <!-- Offer Image -->
+      @if (getOfferImage(offerDetails())) {
+      <div class="offer-image">
+        <img [src]="getOfferImage(offerDetails())" [alt]="offerDetails().title" />
+        @if (offerDetails().discountPercentage > 0) {
+        <span class="discount-badge">-{{ offerDetails().discountPercentage }}%</span>
+        } @if (offerDetails().validUntil) {
+        <span class="days-left-badge">{{ getDaysLeft(offerDetails().validUntil) }} days left</span>
+        }
+      </div>
+      }
+
+      <!-- Offer Info -->
+      <div class="offer-info">
+        <div class="offer-header">
+          <h2>{{ offerDetails().title }}</h2>
+          @if (offerDetails().status) {
+          <span class="status-badge" [class.active]="offerDetails().status === 'Active'">
+            {{ offerDetails().status }}
+          </span>
+          }
+        </div>
+
+        @if (offerDetails().description) {
+        <p class="offer-description">{{ offerDetails().description }}</p>
+        }
+
+        <!-- Offer Meta -->
+        <div class="offer-meta">
+          <div class="meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div>
+              <span class="price-current">{{ formatPrice(offerDetails().discountedPrice) }}</span>
+              @if (offerDetails().originalPrice > offerDetails().discountedPrice) {
+              <span class="price-original">{{ formatPrice(offerDetails().originalPrice) }}</span>
+              }
+            </div>
+          </div>
+
+          @if (offerDetails().categoryName) {
+          <div class="meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+              />
+            </svg>
+            <span>{{ offerDetails().categoryName }}</span>
+          </div>
+          } @if (offerDetails().governorateNames && offerDetails().governorateNames.length > 0) {
+          <div class="meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+            <span>{{ offerDetails().governorateNames.join(', ') }}</span>
+          </div>
+          } @if (offerDetails().merchantName) {
+          <div class="meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+              />
+            </svg>
+            <span>{{ offerDetails().merchantName }}</span>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Hubs Section Header -->
+  <div class="hubs-section-header">
+    <h2>Available Hubs</h2>
+    <button class="btn-create" (click)="createHub()">
+      <span class="icon">+</span>
+      Create Hub
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading() && !hasHubs()) {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading hubs...</p>
+  </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+  <div class="error-state">
+    <div class="error-icon">⚠️</div>
+    <p>{{ error() }}</p>
+    <button class="btn-retry" (click)="retry()">Try Again</button>
+  </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && !error() && !hasHubs()) {
+  <div class="empty-state">
+    <div class="empty-icon">🤝</div>
+    <h3>No Active Hubs</h3>
+    <p>There are no active hubs for this offer yet. Be the first to create one!</p>
+    <button class="btn-create-alt" (click)="createHub()">Create First Hub</button>
+  </div>
+  }
+
+  <!-- Hubs Grid -->
+  @if (!error() && hasHubs()) {
+  <div class="hubs-grid">
+    @for (hub of hubs(); track hub.id) {
+    <div class="hub-card">
+      <!-- Hub Image -->
+      <div class="hub-image">
+        <div class="image-placeholder">🤝</div>
+
+        <!-- Status Badge -->
+        @if (hub.status) {
+        <span class="status-badge" [class]="getStatusClass(hub.status)">
+          {{ hub.status }}
+        </span>
+        }
+
+        <!-- Private Badge -->
+        @if (hub.isPrivate) {
+        <span class="private-badge">🔒 Private</span>
+        }
+      </div>
+
+      <!-- Hub Info -->
+      <div class="hub-info">
+        <h3 class="hub-name">{{ hub.title }}</h3>
+
+        <!-- Meta Info -->
+        <div class="hub-meta">
+          <span class="members">
+            👥 {{ hub.currentParticipants || 0 }}/{{ hub.maxParticipants }}
+          </span>
+          @if (hub.createdAt) {
+          <span class="time">
+            {{ formatDate(hub.createdAt) }}
+          </span>
+          }
+        </div>
+
+        <!-- Location -->
+        @if (hub.governorateName || hub.cityName) {
+        <div class="hub-location">
+          📍 {{ hub.cityName }}{{ hub.governorateName ? ', ' + hub.governorateName : '' }}
+        </div>
+        }
+
+        <!-- Action Button -->
+        @if (shouldShowViewChat(hub)) {
+        <!-- Owner or active member - show View Chat -->
+        <button class="btn-join btn-view" (click)="viewHubChat(hub.hubCode)">View Chat</button>
+        } @else if (isPendingParticipant(hub)) {
+        <!-- Pending approval - show waiting state -->
+        <button class="btn-join btn-pending" disabled>
+          <span class="spinner-small"></span>
+          Pending Approval
+        </button>
+        } @else if (hub.status !== 'Open') {
+        <!-- Hub is not open -->
+        <button class="btn-join btn-disabled" disabled>{{ hub.status }}</button>
+        } @else if (hub.currentParticipants >= hub.maxParticipants) {
+        <!-- Hub is full -->
+        <button class="btn-join btn-disabled" disabled>Full</button>
+        } @else {
+        <!-- Not a member - show Join Hub -->
+        <button
+          class="btn-join"
+          (click)="joinHub(hub.hubCode)"
+          [disabled]="joiningHubCode() === hub.hubCode"
+        >
+          @if (joiningHubCode() === hub.hubCode) {
+          <span class="spinner-small"></span>
+          Joining... } @else if (hub.isPrivate) { Request to Join } @else { Join Hub }
+        </button>
+        }
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+  <!-- Load More -->
+  @if (!loading() && !error() && hasMorePages()) {
+  <div class="load-more">
+    <button class="btn-load-more" (click)="loadMore()" [disabled]="loading()">
+      {{ loading() ? 'Loading...' : 'Load More' }}
+    </button>
+  </div>
+  }
+
+  <!-- Loading More Indicator -->
+  @if (loading() && hasHubs()) {
+  <div class="loading-more">
+    <div class="spinner-small"></div>
+  </div>
+  }
+
+  <!-- Results Info -->
+  @if (!loading() && hasHubs()) {
+  <div class="results-info">Showing {{ hubs().length }} of {{ totalCount() }} hubs</div>
+  }
+</div>

@@ -1,0 +1,344 @@
+<div class="home-container">
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Left Sidebar -->
+    <aside class="left-sidebar">
+      <!-- User Profile Card -->
+      <div class="profile-card" [class.loading]="profileLoading()" (click)="navigateToProfile()"
+        style="cursor: pointer">
+        @if (profileLoading()) {
+        <div class="profile-loading">
+          <div class="spinner-small"></div>
+          <p class="text-sm text-gray-500">Loading profile...</p>
+        </div>
+        } @else {
+        <div class="profile-avatar">
+          @if (userProfile().avatar) {
+          <img [src]="userProfile().avatar" alt="Profile" class="avatar-image" loading="lazy"
+            (error)="onAvatarError($event)" />
+          } @else {
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          }
+        </div>
+        <h3 class="profile-name">{{ userProfile().name }}</h3>
+        <p class="profile-role">{{ userProfile().role }}</p>
+
+        <div class="profile-stats">
+          <div class="stat">
+            <span class="stat-value">{{ userProfile().hubsCount }}</span>
+            <span class="stat-label">Hubs</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value">{{ userProfile().offersCount }}</span>
+            <span class="stat-label">Offers</span>
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="nav-menu">
+        <!-- <button class="nav-item" (click)="navigateToProfile()">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>Profile</span>
+                </button> -->
+
+        <button class="nav-item" (click)="navigateToHubs()">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span>My Hubs</span>
+        </button>
+
+        <button class="nav-item" (click)="navigateToOffers()">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span>My Offers</span>
+        </button>
+
+        <!-- <button class="nav-item" (click)="navigateToSettings()">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Settings</span>
+                </button> -->
+      </nav>
+
+      <!-- Chatbot -->
+      <app-chatbot></app-chatbot>
+    </aside>
+
+    <!-- Center Content -->
+    <section class="center-content">
+      <!-- Loading State (Initial) -->
+      @if (offersLoading() && offers().length === 0) {
+      <div class="offers-loading-container">
+        <div class="spinner"></div>
+        <p>Loading offers...</p>
+      </div>
+      }
+
+      <!-- Error State -->
+      @if (offersError() && !offersLoading()) {
+      <div class="offers-error-container">
+        <p>{{ offersError() }}</p>
+        <button class="retry-btn" (click)="loadOffers()">Retry</button>
+      </div>
+      }
+
+      <!-- Offers List - One by One -->
+      @if (offers().length > 0) {
+      <div class="offers-list">
+        @for (offer of offers(); track offer.id) {
+        <div class="featured-offer">
+          <div class="offer-badge">
+            <svg class="badge-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {{ formatTimeLeft(offer) }}
+          </div>
+
+          <div class="offer-image">
+            <img [src]="getOfferImage(offer)" [alt]="offer.title + ' - ' + offer.categoryName" loading="lazy"
+              (error)="onImageError($event)" />
+          </div>
+
+          <div class="offer-content">
+            <h2 class="offer-title">{{ offer.title }}</h2>
+            <p class="offer-description">{{ offer.description }}</p>
+
+            <div class="offer-details">
+              <div class="detail-item">
+                <svg class="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>{{ offer.location || 'Multiple locations' }}</span>
+              </div>
+
+              <div class="detail-item">
+                <svg class="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>EGP {{ offer.discountedPrice | number : '1.0-0' }}</span>
+              </div>
+
+              <div class="detail-item">
+                <svg class="detail-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span>{{ offer.hubCount }} hubs</span>
+              </div>
+            </div>
+
+            <div class="offer-actions">
+              <button class="btn-offer-details" (click)="viewOfferDetails(offer.id)">
+                <span class="btn-text">Offer Details</span>
+                <svg class="btn-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        }
+
+        <!-- Load More Button -->
+        @if (hasMoreOffers()) {
+        <div class="load-more-container">
+          <button class="btn-load-more" (click)="loadMoreOffers()" [disabled]="loadingMore()">
+            @if (loadingMore()) {
+            <div class="spinner-small"></div>
+            <span>Loading...</span>
+            } @else {
+            <span>Load More Offers</span>
+            <svg class="load-more-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+            }
+          </button>
+          <p class="offers-progress">Showing {{ offers().length }} of {{ totalOffers() }} offers</p>
+        </div>
+        }
+      </div>
+      }
+
+      <!-- Empty State -->
+      @if (!offersLoading() && !offersError() && offers().length === 0) {
+      <div class="offers-empty-container">
+        <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        <p>{{ emptyMessage() }}</p>
+        <span class="empty-hint">Try adjusting your filters or check back later</span>
+        @if (selectedCategoryId() || selectedGovernorateId()) {
+        <button class="btn-clear-filters" (click)="clearFilters()">Clear Filters</button>
+        }
+      </div>
+      }
+    </section>
+
+    <!-- Right Sidebar -->
+    <aside class="right-sidebar">
+      <!-- Create Offer CTA -->
+      <div class="cta-card">
+        <h3 class="cta-title">Have an offer?</h3>
+        <p class="cta-description">Share it with the community and start saving together.</p>
+        <button class="btn-create" (click)="createOffer()">
+          <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Create Offer
+        </button>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <div class="filter-header">
+          <svg class="filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          <span class="filter-title">Filter By</span>
+        </div>
+
+        <!-- Sort Filter with Buttons -->
+        <div class="filter-group">
+          <label class="filter-label">SORT BY</label>
+          <div class="filter-buttons">
+            <button class="filter-btn" [class.active]="selectedSortBy() === 'newest'" (click)="selectFilter('newest')">
+              Newest
+            </button>
+            <button class="filter-btn" [class.active]="selectedSortBy() === 'trending'"
+              (click)="selectFilter('trending')">
+              Trending
+            </button>
+            <button class="filter-btn" [class.active]="selectedSortBy() === 'expiring'"
+              (click)="selectFilter('expiring')">
+              Expiring Soon
+            </button>
+          </div>
+        </div>
+
+        <!-- Category, City, and Governorate Filters in Row -->
+        <div class="filter-row">
+          <div class="filter-group-inline">
+            <label class="filter-label">CATEGORY</label>
+            <select class="filter-select" [ngModel]="selectedCategoryId()" (ngModelChange)="filterByCategory($event)">
+              <option [ngValue]="null">All</option>
+              @for (category of categories(); track category.id) {
+              <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="filter-group-inline">
+            <label class="filter-label">CITY</label>
+            @if (citiesLoading()) {
+            <select class="filter-select" disabled>
+              <option value="">Loading...</option>
+            </select>
+            } @else {
+            <select class="filter-select" [ngModel]="selectedCityId()" (ngModelChange)="filterByCity($event)"
+              [disabled]="!selectedGovernorateId() || cities().length === 0">
+              <option [ngValue]="null">All</option>
+              @for (city of cities(); track city.id) {
+              <option [ngValue]="city.id">{{ city.nameEn || city.name }}</option>
+              }
+            </select>
+            }
+          </div>
+
+          <div class="filter-group-inline">
+            <label class="filter-label">GOVERNORATE</label>
+            <select class="filter-select" [ngModel]="selectedGovernorateId()"
+              (ngModelChange)="filterByGovernorate($event)">
+              <option [ngValue]="null">All</option>
+              @for (gov of governorates(); track gov.id) {
+              <option [ngValue]="gov.id">{{ gov.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trending Offers -->
+      <div class="trending-section">
+        <div class="trending-header">
+          <svg class="trending-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          <span class="trending-title">Trending Offers</span>
+        </div>
+
+        <!-- Loading State -->
+        @if (trendingLoading()) {
+        <div class="trending-loading">
+          <div class="spinner"></div>
+          <p>Loading trending offers...</p>
+        </div>
+        }
+
+        <!-- Error State -->
+        @if (trendingError() && !trendingLoading()) {
+        <div class="trending-error">
+          <p>{{ trendingError() }}</p>
+          <button class="retry-btn" (click)="loadTrendingOffers()">Retry</button>
+        </div>
+        }
+
+        <!-- Trending List -->
+        @if (!trendingLoading() && !trendingError() && trendingOffers().length > 0) {
+        <div class="trending-list">
+          @for (offer of trendingOffers(); track offer.id) {
+          <div class="trending-item">
+            <div class="trending-info">
+              <h4 class="trending-item-title">{{ offer.title }}</h4>
+              <div class="trending-location">
+                <svg class="location-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>{{ offer.location }}</span>
+              </div>
+            </div>
+            <span class="trending-badge">{{ offer.trend }}</span>
+          </div>
+          }
+        </div>
+        }
+
+        <!-- Empty State -->
+        @if (!trendingLoading() && !trendingError() && trendingOffers().length === 0) {
+        <div class="trending-empty">
+          <p>No trending offers available</p>
+        </div>
+        }
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- CreateOffer Modal Overlay -->
+<dh-create-offer *ngIf="showCreateOfferModal" (closeModal)="closeCreateOfferModal()"
+  (offerCreated)="onOfferCreated($event)"></dh-create-offer>

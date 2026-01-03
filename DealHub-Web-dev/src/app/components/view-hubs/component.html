@@ -1,0 +1,99 @@
+<!-- Blurred Overlay Background - Keeps Home Page Visible -->
+<div class="fixed top-0 left-0 w-full h-full backdrop-blur-sm bg-white/5 z-40" (click)="close()"></div>
+
+<!-- Modal Content -->
+<div class="view-hubs-container" @fadeIn (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="modal-header">
+        <div class="header-content">
+            <div class="logo-badge">
+                <span class="logo-text">DH</span>
+            </div>
+            <h2 class="header-title">Hubs for this Offer</h2>
+        </div>
+        <button class="close-btn" (click)="close()" type="button">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Offer Details -->
+    <div class="offer-details" @slideIn>
+        <img [src]="offer().image" [alt]="offer().title" class="offer-image">
+        <div class="offer-info">
+            <h3 class="offer-title">{{ offer().title }}</h3>
+            <div class="offer-location">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                {{ offer().location }}
+            </div>
+            <div class="offer-price">
+                <span class="current-price">${{ offer().price }}</span>
+                <span class="original-price">${{ offer().originalPrice }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hubs List -->
+    <div class="hubs-list">
+        <div *ngFor="let hub of hubs(); let i = index" class="hub-card" @slideIn
+            [style.animation-delay]="(i * 100) + 'ms'">
+            <div class="hub-header">
+                <div class="hub-info">
+                    <h3 class="hub-name">{{ hub.name }}</h3>
+                    <span class="hub-status" [class.status-open]="hub.status === 'Open'"
+                        [class.status-full]="hub.status === 'Full'">
+                        {{ hub.status }}
+                    </span>
+                </div>
+            </div>
+
+            <p class="hub-description">{{ hub.description }}</p>
+
+            <div class="hub-members">
+                <div class="member-avatars">
+                    <img *ngFor="let avatar of hub.memberAvatars" [src]="avatar" alt="Member" class="member-avatar">
+                    <span *ngIf="hub.members > hub.memberAvatars.length" class="member-count">
+                        +{{ hub.members - hub.memberAvatars.length }}
+                    </span>
+                </div>
+                <span class="member-info">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    {{ hub.members }}/{{ hub.maxMembers }}
+                </span>
+            </div>
+
+            <button *ngIf="hub.status === 'Open'" class="btn-join" (click)="joinHub(hub.id)">
+                Join Hub ({{ hub.spotsLeft }} spots left)
+            </button>
+
+            <button *ngIf="hub.status === 'Full'" class="btn-full" disabled>
+                Hub Full
+            </button>
+        </div>
+    </div>
+
+    <!-- Create New Hub Button -->
+    <div class="create-hub-section">
+        <button class="btn-create" (click)="createNewHub()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Create New Hub
+        </button>
+    </div>
+</div>
+
+<!-- CreateHub Modal Overlay -->
+@if (showCreateHubModal) {
+<app-create-hub [offers]="availableOffers" (submitted)="onHubCreated($event)"
+    (closed)="closeCreateHubModal()"></app-create-hub>
+}

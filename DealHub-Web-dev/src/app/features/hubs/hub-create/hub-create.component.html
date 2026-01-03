@@ -1,0 +1,168 @@
+<div class="hub-create-page">
+  <div class="create-container">
+    <!-- Header -->
+    <div class="page-header">
+      <h1>Create New Hub</h1>
+      <p>Organize a group meetup for your offer</p>
+    </div>
+
+    <!-- Rate Limit Warning Banner -->
+    @if (rateLimitError()) {
+    <div class="rate-limit-warning">
+      <div class="warning-icon">⏰</div>
+      <div class="warning-content">
+        <h3>Hub Creation Limit Reached</h3>
+        <p>{{ rateLimitError() }}</p>
+        @if (timeUntilNextHub()) {
+        <p class="countdown">
+          <strong>⏳ Time remaining: {{ timeUntilNextHub() }}</strong>
+        </p>
+        } @if (nextAvailableTime()) {
+        <p class="next-time">
+          Available at: <strong>{{ nextAvailableTime() | date : 'short' }}</strong>
+        </p>
+        }
+      </div>
+    </div>
+    }
+
+    <!-- Form -->
+    <form [formGroup]="createForm" (ngSubmit)="onSubmit()" class="create-form">
+      <!-- Offer Selection -->
+      <div class="form-section">
+        <h3>Select Offer</h3>
+        <div class="form-group">
+          <label for="offerId">Choose an offer *</label>
+          @if (isLoadingOffers()) {
+          <div class="loading-inline">Loading offers...</div>
+          } @else {
+          <select id="offerId" formControlName="offerId" class="form-control">
+            <option value="">Select an offer</option>
+            @for (offer of offers(); track offer.id) {
+            <option [value]="offer.id">{{ offer.title }}</option>
+            }
+          </select>
+          @if (hasError('offerId', 'required')) {
+          <span class="error-message">{{ getErrorMessage('offerId') }}</span>
+          } }
+        </div>
+      </div>
+
+      <!-- Hub Details -->
+      <div class="form-section">
+        <h3>Hub Details</h3>
+
+        <div class="form-group">
+          <label for="title">Hub Title *</label>
+          <input id="title" type="text" formControlName="title" class="form-control"
+            placeholder="e.g., Cairo Group Buy - iPhone 15 Pro" />
+          @if (hasError('title', 'required') || hasError('title', 'maxlength')) {
+          <span class="error-message">{{ getErrorMessage('title') }}</span>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="maxParticipants">Max Participants *</label>
+            <input id="maxParticipants" type="number" formControlName="maxParticipants" class="form-control" min="2"
+              max="50" />
+            @if (hasError('maxParticipants', 'required') || hasError('maxParticipants', 'min') ||
+            hasError('maxParticipants', 'max')) {
+            <span class="error-message">{{ getErrorMessage('maxParticipants') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isPrivate" />
+              <span>Private Hub (invite only)</span>
+            </label>
+            <small class="help-text">Private hubs require approval to join</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="form-section">
+        <h3>Location</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="governorateId">Governorate *</label>
+            @if (isLoadingGovernorates()) {
+            <div class="loading-inline">Loading...</div>
+            } @else {
+            <select id="governorateId" formControlName="governorateId" class="form-control">
+              <option value="">Select governorate</option>
+              @for (gov of governorates(); track gov.id) {
+              <option [value]="gov.id">{{ gov.nameEn }}</option>
+              }
+            </select>
+            @if (hasError('governorateId', 'required')) {
+            <span class="error-message">{{ getErrorMessage('governorateId') }}</span>
+            } }
+          </div>
+
+          <div class="form-group">
+            <label for="cityId">City (Optional)</label>
+            @if (isLoadingCities()) {
+            <div class="loading-inline">Loading...</div>
+            } @else {
+            <select id="cityId" formControlName="cityId" class="form-control">
+              <option value="">Select city</option>
+              @for (city of cities(); track city.id) {
+              <option [value]="city.id">{{ city.nameEn }}</option>
+              }
+            </select>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Meetup Details -->
+      <div class="form-section">
+        <h3>Meetup Details (Optional)</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="meetupDate">Meetup Date</label>
+            <input id="meetupDate" type="datetime-local" formControlName="meetupDate" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label for="meetupLocation">Meetup Location</label>
+            <input id="meetupLocation" type="text" formControlName="meetupLocation" class="form-control"
+              placeholder="e.g., City Stars Mall, Cairo" />
+            @if (hasError('meetupLocation', 'maxlength')) {
+            <span class="error-message">{{ getErrorMessage('meetupLocation') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Additional Notes</label>
+          <textarea id="notes" formControlName="notes" class="form-control" rows="4"
+            placeholder="Any additional information for participants..."></textarea>
+          @if (hasError('notes', 'maxlength')) {
+          <span class="error-message">{{ getErrorMessage('notes') }}</span>
+          }
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" (click)="onCancel()" [disabled]="isSubmitting()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+          <span class="spinner-small"></span>
+          <span>Creating...</span>
+          } @else {
+          <span>Create Hub</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

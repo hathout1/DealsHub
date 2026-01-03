@@ -1,0 +1,57 @@
+<div class="chat-message" [class.own-message]="isOwnMessage()" [class.system-message]="message().type === 'System'">
+    @if (message().type !== 'System') {
+    <!-- User Avatar -->
+    <div class="message-avatar">
+        @if (message().profileImageUrl) {
+        <img [src]="message().profileImageUrl" [alt]="message().userName" />
+        } @else {
+        <div class="avatar-placeholder">
+            {{ getInitials(message().userName) }}
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Message Content -->
+    <div class="message-content">
+        @if (message().type !== 'System') {
+        <div class="message-header">
+            <span class="user-name">{{ message().userName }}</span>
+            <span class="message-time">{{ formatTime(message().sentAt) }}</span>
+        </div>
+        }
+
+        <div class="message-body">
+            {{ message().content }}
+
+            @if (message().isEdited) {
+            <span class="edited-badge">(edited)</span>
+            }
+        </div>
+
+        <!-- Attachment (if any) -->
+        @if (message().attachmentUrl && message().type !== 'System') {
+        <div class="message-attachment">
+            @if (message().type === 'Image') {
+            <img [src]="message().attachmentUrl" alt="Attachment" class="attached-image" />
+            } @else {
+            <a [href]="message().attachmentUrl" target="_blank" class="attached-file">
+                📎 {{ message().attachmentUrl.split('/').pop() }}
+            </a>
+            }
+        </div>
+        }
+
+        <!-- Actions (Edit/Delete for own messages) -->
+        @if (showActions() && isOwnMessage() && message().type !== 'System') {
+        <div class="message-actions">
+            <button class="action-btn" (click)="onEdit()" title="Edit">
+                ✏️
+            </button>
+            <button class="action-btn" (click)="onDelete()" title="Delete">
+                🗑️
+            </button>
+        </div>
+        }
+    </div>
+</div>

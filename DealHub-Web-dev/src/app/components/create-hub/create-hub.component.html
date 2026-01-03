@@ -1,0 +1,97 @@
+<div class="overlay-backdrop" @backdropFade (click)="onBackdropClick()">
+    <div class="modal-card" @modalSlide (click)="onModalClick($event)">
+        <!-- Close Button -->
+        <button type="button" class="close-button" (click)="close()" aria-label="Close modal">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="close-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h2 class="modal-title">Create New Hub</h2>
+            <p class="modal-subtitle">
+                Fill in the details below to create a new hub
+            </p>
+        </div>
+
+        <!-- Form -->
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="hub-form">
+            <!-- Hub Name -->
+            <div class="form-group">
+                <label for="hubName" class="form-label">
+                    Hub Name <span class="required">*</span>
+                </label>
+                <input id="hubName" type="text" formControlName="name" class="form-input"
+                    [class.invalid]="isFieldInvalid('name')" placeholder="Enter hub name" aria-required="true" />
+                @if (hasError('name', 'required')) {
+                <span class="error-message">Hub name is required</span>
+                } @if (hasError('name', 'minlength')) {
+                <span class="error-message">Hub name must be at least 3 characters</span>
+                } @if (hasError('name', 'maxlength')) {
+                <span class="error-message">Hub name cannot exceed 100 characters</span>
+                }
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="hubDescription" class="form-label">Description</label>
+                <textarea id="hubDescription" formControlName="description" class="form-textarea"
+                    [class.invalid]="isFieldInvalid('description')" placeholder="Describe your hub (optional)"
+                    rows="4"></textarea>
+                @if (hasError('description', 'maxlength')) {
+                <span class="error-message">Description cannot exceed 500 characters</span>
+                }
+            </div>
+
+            <!-- Offer Selection -->
+            <div class="form-group">
+                <label for="offerId" class="form-label">
+                    Select Offer <span class="required">*</span>
+                </label>
+                <select id="offerId" formControlName="offerId" class="form-select"
+                    [class.invalid]="isFieldInvalid('offerId')" aria-required="true">
+                    <option [ngValue]="null" disabled>Choose an offer</option>
+                    @for (offer of offers; track offer.id) {
+                    <option [ngValue]="offer.id">{{ offer.title }}</option>
+                    }
+                </select>
+                @if (hasError('offerId', 'required')) {
+                <span class="error-message">Please select an offer</span>
+                }
+            </div>
+
+            <!-- Max Members -->
+            <div class="form-group">
+                <label for="maxMembers" class="form-label">
+                    Max Members <span class="required">*</span>
+                </label>
+                <input id="maxMembers" type="number" formControlName="maxMembers" class="form-input"
+                    [class.invalid]="isFieldInvalid('maxMembers')" placeholder="Enter maximum number of members" min="1"
+                    max="1000" aria-required="true" />
+                @if (hasError('maxMembers', 'required')) {
+                <span class="error-message">Max members is required</span>
+                } @if (hasError('maxMembers', 'min')) {
+                <span class="error-message">Must be at least 1 member</span>
+                } @if (hasError('maxMembers', 'max')) {
+                <span class="error-message">Cannot exceed 1000 members</span>
+                }
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" (click)="close()" [disabled]="isSubmitting">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-submit" [disabled]="form.invalid || isSubmitting">
+                    @if (isSubmitting) {
+                    <span class="spinner"></span>
+                    <span>Creating...</span>
+                    } @else {
+                    <span>Create Hub</span>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

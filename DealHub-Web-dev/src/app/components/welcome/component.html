@@ -1,0 +1,34 @@
+<div class="welcome-container" [@fadeIn]>
+    <div class="content-wrapper" [@fadeInUp]>
+        <!-- Logo -->
+        <div class="logo-section">
+            <div class="logo-icon">DH</div>
+            <h1 class="brand-name">DealHub</h1>
+        </div>
+
+        <!-- Welcome Content -->
+        <div class="welcome-content">
+            <h2 class="welcome-title">Welcome to DealHub</h2>
+            <p class="welcome-subtitle">
+                Discover the best deals and offers in your area. Sign up today and start saving!
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn-primary" (click)="getStarted()">
+                Get Started
+            </button>
+            <button class="btn-secondary" (click)="signIn()">
+                Sign In
+            </button>
+        </div>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="background-circles">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+</div>

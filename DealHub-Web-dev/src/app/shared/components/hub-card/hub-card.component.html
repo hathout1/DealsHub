@@ -1,0 +1,67 @@
+<div class="hub-card" [class.clickable]="clickable()" [class.is-owner]="showOwnerBadge() && hub().isOwner"
+    (click)="onCardClick()">
+    <!-- Hub Image / Placeholder -->
+    <div class="hub-image">
+        @if (hub().offerImageUrl) {
+        <img [src]="hub().offerImageUrl" [alt]="hub().name || hub().title" />
+        } @else {
+        <div class="image-placeholder">🤝</div>
+        }
+
+        <!-- Status Badge -->
+        @if (hub().status) {
+        <span class="status-badge" [class]="getStatusClass(hub().status)">
+            {{ hub().status }}
+        </span>
+        }
+
+        <!-- Unread Badge -->
+        @if (showUnreadCount() && hub().unreadCount && hub().unreadCount > 0) {
+        <span class="unread-badge">
+            {{ hub().unreadCount > 99 ? '99+' : hub().unreadCount }}
+        </span>
+        }
+    </div>
+
+    <!-- Hub Info -->
+    <div class="hub-info">
+        <h3 class="hub-name">{{ hub().name || hub().title }}</h3>
+
+        @if (hub().offerTitle) {
+        <p class="hub-offer">{{ hub().offerTitle }}</p>
+        }
+
+        <!-- Last Message -->
+        @if (showLastMessage() && hub().lastMessage) {
+        <div class="last-message">
+            <span class="sender">{{ hub().lastMessageSender || 'Someone' }}:</span>
+            <span class="message">{{ hub().lastMessage }}</span>
+        </div>
+        }
+
+        <!-- Meta Info -->
+        <div class="hub-meta">
+            <span class="members">
+                👥 {{ hub().members || hub().currentParticipants || 0 }}/{{ hub().maxMembers || hub().maxParticipants ||
+                '∞' }}
+            </span>
+            @if (hub().lastActivityTime || hub().createdAt) {
+            <span class="time">
+                {{ formatDate(hub().lastActivityTime || hub().createdAt) }}
+            </span>
+            }
+        </div>
+
+        <!-- Location (if available) -->
+        @if (hub().governorateName || hub().cityName) {
+        <div class="hub-location">
+            📍 {{ hub().cityName }}{{ hub().governorateName ? ', ' + hub().governorateName : '' }}
+        </div>
+        }
+
+        <!-- Owner Badge -->
+        @if (showOwnerBadge() && hub().isOwner) {
+        <span class="owner-badge">Owner</span>
+        }
+    </div>
+</div>

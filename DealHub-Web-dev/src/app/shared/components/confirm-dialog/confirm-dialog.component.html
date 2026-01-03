@@ -1,0 +1,59 @@
+@if (dialogService.isOpen()) {
+<!-- Backdrop -->
+<div class="dialog-backdrop" (click)="onBackdropClick($event)">
+    <!-- Dialog -->
+    <div class="dialog-container" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        @if (dialogService.activeConfig(); as config) {
+
+        <!-- Icon & Content Container -->
+        <div class="dialog-content">
+            <!-- Icon -->
+            <div [class]="getIconClasses(config.confirmButtonClass)">
+                <svg class="dialog-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+
+            <!-- Title -->
+            <h3 class="dialog-title">
+                {{ config.title }}
+            </h3>
+
+            <!-- Message -->
+            <p class="dialog-message">
+                {{ config.message }}
+            </p>
+
+            <!-- Optional Reason Input -->
+            @if (config.showReasonInput) {
+            <div class="dialog-reason-input">
+                <label for="reason" class="dialog-reason-label">
+                    {{ config.reasonLabel || 'Reason' }}
+                    @if (config.reasonRequired) {
+                    <span class="text-red-500">*</span>
+                    }
+                </label>
+                <textarea id="reason" [(ngModel)]="reason" [placeholder]="config.reasonPlaceholder || 'Enter reason...'"
+                    rows="3" class="dialog-reason-textarea"></textarea>
+                @if (config.reasonRequired && showReasonError()) {
+                <p class="dialog-reason-error">Please provide a reason</p>
+                }
+            </div>
+            }
+        </div>
+
+        <!-- Footer -->
+        <div class="dialog-footer">
+            <button type="button" class="dialog-button dialog-button-cancel" (click)="onCancel()">
+                {{ config.cancelText }}
+            </button>
+            <button type="button" [class]="getConfirmButtonClasses(config.confirmButtonClass)"
+                (click)="onConfirm(config)">
+                {{ config.confirmText }}
+            </button>
+        </div>
+        }
+    </div>
+</div>
+}

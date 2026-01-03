@@ -1,0 +1,17 @@
+.vs/
+*.vsidx
+*.user
+*.suo
+bin/
+obj/
+tools/
+
+# Ignore root level markdown files except specific ones
+/*.md
+!SEED_DATA_TESTING_GUIDE.md
+
+# Ignore all docs
+docs/
+
+# Ignore uploads but keep public assets under wwwroot if needed
+wwwroot/uploads/

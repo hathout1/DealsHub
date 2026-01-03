@@ -1,0 +1,94 @@
+<div class="chatbot-container">
+  <div class="chatbot-window" [class.chatbot-window-open]="isOpen">
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <img src="/chatbot.png" alt="Chatbot" class="chatbot-avatar" />
+        <div>
+          <div class="chatbot-title">Chatbot</div>
+          <div class="chatbot-subtitle">Ask us anything, we are here to help.</div>
+        </div>
+      </div>
+      <button class="chatbot-close" type="button" (click)="toggleChat()">&times;</button>
+    </div>
+
+    <div class="chatbot-messages" *ngIf="messagesReady">
+      <div class="chatbot-message" *ngFor="let message of messages" [ngClass]="{
+          'chatbot-message-bot': message.from === 'bot',
+          'chatbot-message-user': message.from === 'user'
+        }">
+        <div class="chatbot-message-text">
+          {{ message.text }}
+
+          <ng-container *ngIf="message.from === 'bot'">
+            <!-- Offers list -->
+            <div class="offers" *ngIf="message.offers?.length">
+              <div class="offer-card" *ngFor="let offer of message.offers">
+                <div class="offer-top">
+                  <div>
+                    <div class="offer-title">{{ offer.title }}</div>
+                    <div class="offer-location">
+                      {{ offer.city
+                      }}<span *ngIf="offer.governorate"> • {{ offer.governorate }}</span>
+                    </div>
+                  </div>
+                  <div class="offer-price">
+                    <span *ngIf="offer.discountedPrice !== undefined; else priceOnly">
+                      {{ offer.discountedPrice | number : '1.0-0' }}
+                      <span class="old-price" *ngIf="offer.originalPrice">{{
+                        offer.originalPrice | number : '1.0-0'
+                        }}</span>
+                    </span>
+                    <ng-template #priceOnly>
+                      <span *ngIf="offer.originalPrice !== undefined">{{
+                        offer.originalPrice | number : '1.0-0'
+                        }}</span>
+                    </ng-template>
+                  </div>
+                </div>
+
+                <div class="offer-meta">
+                  <span *ngIf="offer.activeHubsCount !== undefined">👥 {{ offer.activeHubsCount }} hubs</span>
+                  <span *ngIf="offer.totalParticipantsCount !== undefined">• {{ offer.totalParticipantsCount }}
+                    participants</span>
+                  <span class="trending" *ngIf="offer.isTrending">🔥 Trending</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Suggestions -->
+            <div class="suggestions" *ngIf="message.suggestions?.length">
+              <div class="suggestions-label">Try:</div>
+              <button type="button" class="chip" *ngFor="let s of message.suggestions"
+                (click)="inputValue = s; sendMessage()">
+                {{ s }}
+              </button>
+            </div>
+
+            <!-- Stats summary -->
+            <div class="stats" *ngIf="message.stats?.totalCount as total">
+              <div class="stats-total">Found {{ total }} offers</div>
+              <div class="stats-line" *ngIf="message.stats?.byCity as byCity">
+                <span *ngFor="let city of byCity | keyvalue">
+                  {{ city.key }}: {{ city.value }}
+                </span>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing" *ngIf="isLoading"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="chatbot-input-row">
+      <input class="chatbot-input" type="text" placeholder="Type a message..." [(ngModel)]="inputValue"
+        (keydown)="onInputKeydown($event)" />
+      <button class="chatbot-send" type="button" (click)="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <button class="chatbot-toggle" type="button" (click)="toggleChat()" *ngIf="!isOpen">
+    <img src="/chatbot.png" alt="Open chatbot" />
+  </button>
+</div>

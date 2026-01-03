@@ -1,0 +1,144 @@
+// Hide scrollbar for category filter
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Custom animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+article {
+  animation: fadeIn 0.5s ease-out;
+}
+
+// Smooth gradient background
+.bg-gradient-to-br {
+  background-image: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+}
+
+// Card hover effects
+article {
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+// Button ripple effect
+button {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  &:active::after {
+    width: 300px;
+    height: 300px;
+  }
+}
+
+// Custom scrollbar for main content (optional)
+main {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+
+    &:hover {
+      background: #94a3b8;
+    }
+  }
+}
+
+// Image zoom effect
+img {
+  transition: transform 0.5s ease;
+}
+
+// Pulse animation for loading
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+// Floating button shadow animation
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.fixed.bottom-8.right-8 {
+  animation: float 3s ease-in-out infinite;
+}
+
+// Responsive adjustments
+@media (max-width: 640px) {
+  article {
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+
+  .flex.items-center.space-x-6 {
+    button {
+      span {
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+// Card category badge
+span.px-3.py-1 {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.75rem;
+}
+
+// Smooth transitions for all interactive elements
+* {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}

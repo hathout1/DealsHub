@@ -1,0 +1,286 @@
+/* Backdrop */
+.dialog-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* Dialog Container */
+.dialog-container {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  max-width: 28rem;
+  width: 100%;
+  transform: scale(0.95);
+  animation: scaleUp 0.2s ease-out forwards;
+}
+
+@keyframes scaleUp {
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Content */
+.dialog-content {
+  padding: 2rem 2rem 1.5rem;
+  text-align: center;
+}
+
+/* Icon Container */
+.icon-danger {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.icon-warning {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.icon-primary {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+
+.dialog-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Title */
+.dialog-title {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.75rem;
+}
+
+/* Message */
+.dialog-message {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* Reason Input */
+.dialog-reason-input {
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.dialog-reason-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.dialog-reason-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: white;
+  color: #111827;
+  font-size: 0.875rem;
+  resize: none;
+  transition: all 0.2s;
+}
+
+.dialog-reason-textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.dialog-reason-error {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #ef4444;
+}
+
+/* Footer */
+.dialog-footer {
+  padding: 0 1.5rem 1.5rem;
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Buttons */
+.dialog-button {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dialog-button:hover {
+  transform: scale(1.02);
+}
+
+.dialog-button:active {
+  transform: scale(0.98);
+}
+
+.dialog-button-cancel {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.dialog-button-cancel:hover {
+  background: #e5e7eb;
+}
+
+.dialog-button-danger {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #ef4444;
+  color: white;
+}
+
+.dialog-button-danger:hover {
+  background: #dc2626;
+  transform: scale(1.02);
+}
+
+.dialog-button-danger:active {
+  transform: scale(0.98);
+}
+
+.dialog-button-warning {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #f59e0b;
+  color: white;
+}
+
+.dialog-button-warning:hover {
+  background: #d97706;
+  transform: scale(1.02);
+}
+
+.dialog-button-warning:active {
+  transform: scale(0.98);
+}
+
+.dialog-button-primary {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #3b82f6;
+  color: white;
+}
+
+.dialog-button-primary:hover {
+  background: #2563eb;
+  transform: scale(1.02);
+}
+
+.dialog-button-primary:active {
+  transform: scale(0.98);
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .dialog-container {
+    background: #1f2937;
+  }
+
+  .dialog-title {
+    color: white;
+  }
+
+  .dialog-message {
+    color: #d1d5db;
+  }
+
+  .icon-danger {
+    background-color: rgba(220, 38, 38, 0.2);
+    color: #f87171;
+  }
+
+  .icon-warning {
+    background-color: rgba(217, 119, 6, 0.2);
+    color: #fbbf24;
+  }
+
+  .icon-primary {
+    background-color: rgba(37, 99, 235, 0.2);
+    color: #60a5fa;
+  }
+
+  .dialog-reason-label {
+    color: #d1d5db;
+  }
+
+  .dialog-reason-textarea {
+    background: #374151;
+    border-color: #4b5563;
+    color: white;
+  }
+
+  .dialog-button-cancel {
+    background: #374151;
+    color: #d1d5db;
+  }
+
+  .dialog-button-cancel:hover {
+    background: #4b5563;
+  }
+}
